@@ -1,0 +1,26 @@
+[project]
+name = "whos-cooking"
+version = "0.1.0"
+description = "Count GitHub contribution-graph squares for a set of users over a date range."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+whos-cooking = "whos_cooking.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/whos_cooking"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "network: hits the live GitHub site (deselect with -m 'not network')",
+]
