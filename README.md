@@ -8,18 +8,37 @@ that profile setting enabled.
 It reads GitHub's public, unauthenticated contributions HTML — **no token
 required** — and sums the per-day counts itself.
 
-## Install
+## Install & run
+
+Requires Python 3.9+ and [uv](https://docs.astral.sh/uv/). No runtime
+dependencies — the tool uses only the standard library.
 
 ```sh
-uv sync                 # create the env and install dev deps
-uv run whos-cooking --help
+uv sync                       # create the venv and install (incl. dev deps)
+uv run whos-cooking --help    # run the installed entry point
 ```
 
-Or run without installing:
+Run without installing the entry point:
 
 ```sh
 python -m whos_cooking --help
 ```
+
+Install globally as a standalone tool:
+
+```sh
+uv tool install .             # then just: whos-cooking --help
+```
+
+## Build
+
+Build a wheel and source distribution (hatchling backend) into `dist/`:
+
+```sh
+uv build                      # -> dist/whos_cooking-0.1.0-py3-none-any.whl + .tar.gz
+```
+
+Install the built wheel elsewhere with `pip install dist/whos_cooking-*.whl`.
 
 ## Usage
 
@@ -28,14 +47,30 @@ whos-cooking --users USER [USER ...] [--start-date YYYY-MM-DD --end-date YYYY-MM
              [--period N[d|w|m|y]] [--json] [--plain]
 ```
 
-- `--users` — one or more usernames. Output preserves this order.
-- `--start-date` / `--end-date` — explicit inclusive range. `--end-date`
-  defaults to today.
-- `--period` — a relative window ending today: `7d`, `1w`, `3m`, `1y`, …
-- `--period` and `--start-date`/`--end-date` are **mutually exclusive** (error if
-  both are given). With no date flags at all, the window defaults to the **last
-  year** (GitHub's default graph).
-- `--json` — machine-readable output. `--plain` — one bare count per line.
+### Flags
+
+| Flag | Argument | Required | Default | Description |
+| ---- | -------- | -------- | ------- | ----------- |
+| `--users` | one or more usernames | **yes** | — | GitHub usernames to count. Output preserves the order given. |
+| `--start-date` | `YYYY-MM-DD` | no | — | Inclusive start of an explicit range. |
+| `--end-date` | `YYYY-MM-DD` | no | today | Inclusive end of an explicit range. |
+| `--period` | `N[d\|w\|m\|y]` | no | — | Relative window ending today, e.g. `7d`, `1w`, `3m`, `1y`. |
+| `--json` | — (flag) | no | off | Emit machine-readable JSON instead of text. |
+| `--plain` | — (flag) | no | off | Emit one bare count per line (stable for scripts). |
+| `-h`, `--help` | — (flag) | no | — | Show usage and exit. |
+
+Rules:
+
+- **`--period` and `--start-date`/`--end-date` are mutually exclusive** — passing
+  both is a usage error (exit 2).
+- With **no date flags at all**, the window defaults to the **last year**
+  (matching GitHub's default graph).
+- `--start-date` given alone sets `--end-date` to today; `--end-date` given alone
+  is an error (a start is required).
+- Ranges and periods are **inclusive of both endpoints**. `--period 1w` sets the
+  start to 7 days before today; units are `d` (days), `w` (weeks), `m` (calendar
+  months, day-clamped), `y` (years).
+- If both `--json` and `--plain` are given, `--json` wins.
 
 ### Examples
 
